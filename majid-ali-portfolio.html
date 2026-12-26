@@ -66,6 +66,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<script>
+  /* Slide-in only when JS is on and motion is welcome, so content is never hidden without it */
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.documentElement.classList.add('js-slide');
+  }
+</script>
 <style>
   /* Calm light palette matched to the LinkedIn profile: slate blue banner,
      navy suit, soft copper ring accent. Plain and professional on purpose. */
@@ -424,6 +430,65 @@
     .banner p{font-size:.82rem;line-height:1.55}
     .portrait{margin-top:-48px}
     .hero h1{font-size:2.35rem}
+  }
+
+  /* Slide touch: layout stays exactly as it is, things only move.
+     Sections slide in from alternate sides while scrolling, cards and rows
+     slide a little sideways on hover, and a side swipe on touch screens
+     moves to the next or previous section. */
+  @media (prefers-reduced-motion: no-preference){
+    html,body{overflow-x:clip}
+    .profile-card{animation:slide-in-left .8s cubic-bezier(.22,.61,.36,1) both}
+    .banner p{animation:slide-in-right .8s .15s cubic-bezier(.22,.61,.36,1) both}
+    @keyframes slide-in-left{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:translateX(0)}}
+    @keyframes slide-in-right{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:translateX(0)}}
+
+    .js-slide .reveal{opacity:0;transform:translateX(var(--slide-x,-44px));
+      transition:opacity .65s ease,transform .65s cubic-bezier(.22,.61,.36,1)}
+    .js-slide .reveal.slide-from-right{--slide-x:44px}
+    /* Near the screen edges the slide stays inside the page padding,
+       so nothing ever pushes the page sideways */
+    @media (max-width:1120px){
+      .js-slide .reveal{--slide-x:-16px}
+      .js-slide .reveal.slide-from-right{--slide-x:16px}
+    }
+    .js-slide .reveal.in{opacity:1;transform:translateX(0)}
+    /* Once a block has slid in, hover movement gets a quicker, snappier slide */
+    .js-slide .reveal.in.settled{transition:transform .28s ease,box-shadow .28s ease,
+      border-color .28s ease,background-color .28s ease}
+
+    .skill-group,.edu div,.job,.step,.live-links li,.tag,.skill-chip,.btn,.filter,
+    .circle-node,.stat,.domain,.template-links a,.foot-in a,.brand img,.portrait img,
+    .nav-links a{transition:transform .28s ease,box-shadow .28s ease,
+      background-color .28s ease,border-color .28s ease,color .28s ease}
+
+    /* Tap feedback on touch screens: a small sideways nudge */
+    .svc-card:active,.project:active,.skill-group:active,.edu div:active,
+    .job:active,.step:active{transform:translateX(4px)}
+    .btn:active,.filter:active{transform:translateX(2px) scale(.98)}
+  }
+  @media (prefers-reduced-motion: no-preference) and (hover:hover) and (pointer:fine){
+    .svc-card:hover,.project:hover,.skill-group:hover,.edu div:hover,.circle-layout:hover{
+      transform:translateX(6px) translateY(-3px);
+      box-shadow:0 14px 30px rgba(18,38,63,.16);border-color:#8fb0cf}
+    .job:hover,.step:hover{transform:translateX(5px);background:#eef4fb}
+    .live-links li:hover{transform:translateX(5px)}
+    .stat:hover{transform:translateX(4px)}
+    .tag:hover,.skill-chip:hover{transform:translateX(3px);background:var(--blue-soft)}
+    .btn:hover{transform:translateX(3px) translateY(-2px)}
+    .filter:hover{transform:translateX(2px) translateY(-1px)}
+    .domain:hover{transform:translateX(4px)}
+    .template-links a:hover{transform:translateX(3px)}
+    .foot-in a:hover{transform:translateX(2px)}
+    .brand:hover img{transform:translateX(2px) scale(1.06)}
+    .portrait img:hover{transform:scale(1.03)}
+    .circle-node:hover{transform:translate(calc(-50% + 4px),-50%) scale(1.05)}
+    .nav-links a{position:relative}
+    .nav-links a:hover{transform:translateY(-1px)}
+    .nav-links a:not(.nav-cta)::after{content:"";position:absolute;left:11px;right:11px;bottom:4px;
+      height:2px;border-radius:2px;background:var(--copper-bright);
+      transform:scaleX(0);transform-origin:left;transition:transform .3s ease}
+    .nav-links a:not(.nav-cta):hover::after{transform:scaleX(1)}
   }
 </style>
 </head>
@@ -990,6 +1055,18 @@
 </footer>
 
 <script>
+  var slideMotion = document.documentElement.classList.contains('js-slide');
+
+  /* Slide a block in from its side, then hand it over to the quicker hover slide */
+  function slideIn(el, delay){
+    el.style.transitionDelay = (delay || 0) + 'ms';
+    el.classList.add('in');
+    setTimeout(function(){
+      el.style.transitionDelay = '';
+      el.classList.add('settled');
+    }, 750 + (delay || 0));
+  }
+
   var filters = document.querySelectorAll('.filter');
   var projects = document.querySelectorAll('.project');
   filters.forEach(function(btn){
@@ -997,9 +1074,17 @@
       filters.forEach(function(b){ b.setAttribute('aria-pressed','false'); });
       btn.setAttribute('aria-pressed','true');
       var f = btn.getAttribute('data-filter');
+      var shown = 0;
       projects.forEach(function(p){
         var cats = (p.getAttribute('data-cat') || '').split(' ');
         p.hidden = !(f === 'all' || cats.indexOf(f) !== -1);
+        if (!p.hidden && slideMotion) {
+          /* Filtered projects slide back in from the side, one after another */
+          p.classList.remove('in', 'settled');
+          void p.offsetWidth;
+          slideIn(p, shown * 70);
+          shown++;
+        }
       });
     });
   });
@@ -1016,14 +1101,53 @@
     }
   });
 
+  /* Blocks take turns sliding in from the left and the right as you scroll,
+     so each next part of the page moves in from the side */
+  var revealEls = document.querySelectorAll('.reveal');
+  revealEls.forEach(function(el, i){
+    if (i % 2 === 1) el.classList.add('slide-from-right');
+    var siblings = el.parentNode ? el.parentNode.querySelectorAll(':scope > .reveal') : [];
+    el.setAttribute('data-slide-delay', String((Array.prototype.indexOf.call(siblings, el) % 4) * 70));
+  });
   var io = ('IntersectionObserver' in window) ? new IntersectionObserver(function(entries){
     entries.forEach(function(e){
-      if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+      if (e.isIntersecting) {
+        slideIn(e.target, parseInt(e.target.getAttribute('data-slide-delay') || '0', 10));
+        io.unobserve(e.target);
+      }
     });
-  }, { threshold: 0.1 }) : null;
-  document.querySelectorAll('.reveal').forEach(function(el){
-    if (io) io.observe(el); else el.classList.add('in');
+  }, { threshold: 0.08, rootMargin: '0px 0px -6% 0px' }) : null;
+  revealEls.forEach(function(el){
+    if (io && slideMotion) io.observe(el); else el.classList.add('in', 'settled');
   });
+
+  /* Touch slide: swipe sideways to move to the next or previous section.
+     Only a clear horizontal swipe counts, normal up and down scrolling is untouched. */
+  var slideSections = document.querySelectorAll('header[id], section[id]');
+  var touchX = 0, touchY = 0, touchT = 0;
+  document.addEventListener('touchstart', function(e){
+    if (e.touches.length !== 1) return;
+    touchX = e.touches[0].clientX;
+    touchY = e.touches[0].clientY;
+    touchT = Date.now();
+  }, { passive: true });
+  document.addEventListener('touchend', function(e){
+    if (!e.changedTouches.length || Date.now() - touchT > 700) return;
+    var dx = e.changedTouches[0].clientX - touchX;
+    var dy = e.changedTouches[0].clientY - touchY;
+    if (Math.abs(dx) < 90 || Math.abs(dx) < Math.abs(dy) * 2.2) return;
+    var marker = window.scrollY + window.innerHeight * 0.35;
+    var current = 0;
+    slideSections.forEach(function(s, i){
+      if (s.offsetTop <= marker) current = i;
+    });
+    var next = dx < 0 ? current + 1 : current - 1;
+    if (next < 0 || next >= slideSections.length) return;
+    slideSections[next].scrollIntoView({
+      behavior: slideMotion ? 'smooth' : 'auto',
+      block: 'start'
+    });
+  }, { passive: true });
 </script>
 </body>
 </html>
