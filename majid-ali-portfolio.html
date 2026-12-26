@@ -67,9 +67,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 <script>
-  /* Slide-in only when JS is on and motion is welcome, so content is never hidden without it */
+  /* Gentle reveal only when JS is on and motion is welcome, so content is never hidden without it */
   if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    document.documentElement.classList.add('js-slide');
+    document.documentElement.classList.add('js-reveal');
   }
 </script>
 <style>
@@ -432,63 +432,70 @@
     .hero h1{font-size:2.35rem}
   }
 
-  /* Slide touch: layout stays exactly as it is, things only move.
-     Sections slide in from alternate sides while scrolling, cards and rows
-     slide a little sideways on hover, and a side swipe on touch screens
-     moves to the next or previous section. */
+  /* Calm premium motion, interaction intent only: short fades, gentle
+     upward drift, smooth fills. Layout, content and colours stay as they are.
+     Scrolling stays free and continuous, with no snap and no locking. */
+  section[id],header[id]{scroll-margin-top:74px}
   @media (prefers-reduced-motion: no-preference){
-    html,body{overflow-x:clip}
-    .profile-card{animation:slide-in-left .8s cubic-bezier(.22,.61,.36,1) both}
-    .banner p{animation:slide-in-right .8s .15s cubic-bezier(.22,.61,.36,1) both}
-    @keyframes slide-in-left{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:translateX(0)}}
-    @keyframes slide-in-right{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:translateX(0)}}
+    /* Hero elements fade in with a slight upward drift, one after another */
+    .profile-card{animation:fade-up .55s ease-out both}
+    .banner p{animation:fade-up .55s .08s ease-out both}
+    .portrait{animation:fade-up .55s .14s ease-out both}
+    .hero h1{animation:fade-up .55s .22s ease-out both}
+    .role{animation:fade-up .55s .3s ease-out both}
+    .location{animation:fade-up .55s .36s ease-out both}
+    .lede{animation:fade-up .55s .44s ease-out both}
+    .cta-row{animation:fade-up .55s .52s ease-out both}
+    .glance{animation:fade-up .55s .4s ease-out both}
+    .stats{animation:fade-up .55s .6s ease-out both}
+    @keyframes fade-up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
 
-    .js-slide .reveal{opacity:0;transform:translateX(var(--slide-x,-44px));
-      transition:opacity .65s ease,transform .65s cubic-bezier(.22,.61,.36,1)}
-    .js-slide .reveal.slide-from-right{--slide-x:44px}
-    /* Near the screen edges the slide stays inside the page padding,
-       so nothing ever pushes the page sideways */
-    @media (max-width:1120px){
-      .js-slide .reveal{--slide-x:-16px}
-      .js-slide .reveal.slide-from-right{--slide-x:16px}
-    }
-    .js-slide .reveal.in{opacity:1;transform:translateX(0)}
-    /* Once a block has slid in, hover movement gets a quicker, snappier slide */
-    .js-slide .reveal.in.settled{transition:transform .28s ease,box-shadow .28s ease,
-      border-color .28s ease,background-color .28s ease}
+    /* Sections and cards fade in with the same gentle drift while scrolling */
+    .js-reveal .reveal{opacity:0;transform:translateY(16px);
+      transition:opacity .5s ease-out,transform .5s cubic-bezier(.22,.61,.36,1)}
+    .js-reveal .reveal.in{opacity:1;transform:translateY(0)}
+    /* Once settled, hover feedback is a calm colour change only */
+    .js-reveal .reveal.in.settled{transition:border-color .3s ease,background-color .3s ease}
 
-    .skill-group,.edu div,.job,.step,.live-links li,.tag,.skill-chip,.btn,.filter,
-    .circle-node,.stat,.domain,.template-links a,.foot-in a,.brand img,.portrait img,
-    .nav-links a{transition:transform .28s ease,box-shadow .28s ease,
-      background-color .28s ease,border-color .28s ease,color .28s ease}
-
-    /* Tap feedback on touch screens: a small sideways nudge */
-    .svc-card:active,.project:active,.skill-group:active,.edu div:active,
-    .job:active,.step:active{transform:translateX(4px)}
-    .btn:active,.filter:active{transform:translateX(2px) scale(.98)}
+    .svc-card,.project,.skill-group,.edu div,.circle-layout,.job,.step,.live-links li,
+    .tag,.skill-chip,.btn,.filter,.circle-node,.domain,.template-links a,.foot-in a,
+    .nav-links a,.svc-num,.skill-dot,.step .n{
+      transition:background-color .3s ease,border-color .3s ease,color .3s ease}
+    /* Images zoom slowly and slightly, nothing else moves */
+    .portrait img,.brand img,.circle-centre img{transition:transform .8s ease}
   }
+  /* Circular number badges sit as outlines and fill solid on card hover */
+  .svc-num,.skill-dot,.step .n{background:transparent;border:1.5px solid var(--copper-bright);
+    color:var(--navy)}
   @media (prefers-reduced-motion: no-preference) and (hover:hover) and (pointer:fine){
+    /* Cards stay exactly in place: border warms, badge fills, no lift or tilt */
     .svc-card:hover,.project:hover,.skill-group:hover,.edu div:hover,.circle-layout:hover{
-      transform:translateX(6px) translateY(-3px);
-      box-shadow:0 14px 30px rgba(18,38,63,.16);border-color:#8fb0cf}
-    .job:hover,.step:hover{transform:translateX(5px);background:#eef4fb}
-    .live-links li:hover{transform:translateX(5px)}
-    .stat:hover{transform:translateX(4px)}
-    .tag:hover,.skill-chip:hover{transform:translateX(3px);background:var(--blue-soft)}
-    .btn:hover{transform:translateX(3px) translateY(-2px)}
-    .filter:hover{transform:translateX(2px) translateY(-1px)}
-    .domain:hover{transform:translateX(4px)}
-    .template-links a:hover{transform:translateX(3px)}
-    .foot-in a:hover{transform:translateX(2px)}
-    .brand:hover img{transform:translateX(2px) scale(1.06)}
-    .portrait img:hover{transform:scale(1.03)}
-    .circle-node:hover{transform:translate(calc(-50% + 4px),-50%) scale(1.05)}
+      border-color:#8fb0cf}
+    .svc-card:hover .svc-num,.skill-group:hover .skill-dot,.step:hover .n{
+      background:var(--navy);border-color:var(--navy);color:var(--copper-light)}
+    .job:hover,.step:hover{background:#eef4fb}
+    .tag:hover,.skill-chip:hover{background:var(--blue-soft)}
+    .portrait img:hover,.circle-centre img:hover{transform:scale(1.04)}
+    .brand:hover img{transform:scale(1.05)}
+
+    /* Buttons invert or fill smoothly, with no scale, lift or shadow growth */
+    .btn-primary:hover{background:#fff;color:var(--navy)}
+    .btn-ghost:hover{background:var(--copper-bright);color:#12263f;border-color:var(--copper-bright)}
+    .contact .btn-primary:hover{background:var(--navy);color:#fff}
+    .filter:hover{background:var(--navy);border-color:var(--navy);color:#fff}
+    .filter[aria-pressed="true"]:hover{background:var(--copper-light);
+      border-color:var(--copper-light);color:#12263f}
+    .circle-node:hover{background:var(--copper-bright);color:#12263f}
+    .template-links a:hover{background:var(--navy);color:#fff}
+
+    /* Nav links get a copper accent underline that grows in from the left */
     .nav-links a{position:relative}
-    .nav-links a:hover{transform:translateY(-1px)}
     .nav-links a:not(.nav-cta)::after{content:"";position:absolute;left:11px;right:11px;bottom:4px;
       height:2px;border-radius:2px;background:var(--copper-bright);
       transform:scaleX(0);transform-origin:left;transition:transform .3s ease}
-    .nav-links a:not(.nav-cta):hover::after{transform:scaleX(1)}
+    .nav-links a:not(.nav-cta):hover::after,
+    .nav-links a:not(.nav-cta):focus-visible::after{transform:scaleX(1)}
+    .nav-links a.nav-cta:hover{background:#fff;color:var(--navy)}
   }
 </style>
 </head>
@@ -1055,16 +1062,16 @@
 </footer>
 
 <script>
-  var slideMotion = document.documentElement.classList.contains('js-slide');
+  var calmMotion = document.documentElement.classList.contains('js-reveal');
 
-  /* Slide a block in from its side, then hand it over to the quicker hover slide */
-  function slideIn(el, delay){
+  /* Fade a block in with a gentle upward drift, then hand it over to calm hover */
+  function revealIn(el, delay){
     el.style.transitionDelay = (delay || 0) + 'ms';
     el.classList.add('in');
     setTimeout(function(){
       el.style.transitionDelay = '';
       el.classList.add('settled');
-    }, 750 + (delay || 0));
+    }, 560 + (delay || 0));
   }
 
   var filters = document.querySelectorAll('.filter');
@@ -1078,11 +1085,11 @@
       projects.forEach(function(p){
         var cats = (p.getAttribute('data-cat') || '').split(' ');
         p.hidden = !(f === 'all' || cats.indexOf(f) !== -1);
-        if (!p.hidden && slideMotion) {
-          /* Filtered projects slide back in from the side, one after another */
+        if (!p.hidden && calmMotion) {
+          /* Filtered projects fade back in, one after another */
           p.classList.remove('in', 'settled');
           void p.offsetWidth;
-          slideIn(p, shown * 70);
+          revealIn(p, shown * 60);
           shown++;
         }
       });
@@ -1101,53 +1108,25 @@
     }
   });
 
-  /* Blocks take turns sliding in from the left and the right as you scroll,
-     so each next part of the page moves in from the side */
+  /* Blocks fade in with a gentle upward drift as you scroll, staggered
+     a little among siblings. Scrolling itself stays free, nothing locks. */
   var revealEls = document.querySelectorAll('.reveal');
-  revealEls.forEach(function(el, i){
-    if (i % 2 === 1) el.classList.add('slide-from-right');
+  revealEls.forEach(function(el){
     var siblings = el.parentNode ? el.parentNode.querySelectorAll(':scope > .reveal') : [];
-    el.setAttribute('data-slide-delay', String((Array.prototype.indexOf.call(siblings, el) % 4) * 70));
+    el.setAttribute('data-reveal-delay', String((Array.prototype.indexOf.call(siblings, el) % 4) * 60));
   });
   var io = ('IntersectionObserver' in window) ? new IntersectionObserver(function(entries){
     entries.forEach(function(e){
       if (e.isIntersecting) {
-        slideIn(e.target, parseInt(e.target.getAttribute('data-slide-delay') || '0', 10));
+        revealIn(e.target, parseInt(e.target.getAttribute('data-reveal-delay') || '0', 10));
         io.unobserve(e.target);
       }
     });
   }, { threshold: 0.08, rootMargin: '0px 0px -6% 0px' }) : null;
   revealEls.forEach(function(el){
-    if (io && slideMotion) io.observe(el); else el.classList.add('in', 'settled');
+    if (io && calmMotion) io.observe(el); else el.classList.add('in', 'settled');
   });
 
-  /* Touch slide: swipe sideways to move to the next or previous section.
-     Only a clear horizontal swipe counts, normal up and down scrolling is untouched. */
-  var slideSections = document.querySelectorAll('header[id], section[id]');
-  var touchX = 0, touchY = 0, touchT = 0;
-  document.addEventListener('touchstart', function(e){
-    if (e.touches.length !== 1) return;
-    touchX = e.touches[0].clientX;
-    touchY = e.touches[0].clientY;
-    touchT = Date.now();
-  }, { passive: true });
-  document.addEventListener('touchend', function(e){
-    if (!e.changedTouches.length || Date.now() - touchT > 700) return;
-    var dx = e.changedTouches[0].clientX - touchX;
-    var dy = e.changedTouches[0].clientY - touchY;
-    if (Math.abs(dx) < 90 || Math.abs(dx) < Math.abs(dy) * 2.2) return;
-    var marker = window.scrollY + window.innerHeight * 0.35;
-    var current = 0;
-    slideSections.forEach(function(s, i){
-      if (s.offsetTop <= marker) current = i;
-    });
-    var next = dx < 0 ? current + 1 : current - 1;
-    if (next < 0 || next >= slideSections.length) return;
-    slideSections[next].scrollIntoView({
-      behavior: slideMotion ? 'smooth' : 'auto',
-      block: 'start'
-    });
-  }, { passive: true });
 </script>
 </body>
 </html>
